@@ -25,6 +25,8 @@ type AuthSession struct {
 	Secret string `json:"secret,omitempty"`
 	// ClientStates holds the value of the "client_states" field.
 	ClientStates []byte `json:"client_states,omitempty"`
+	// ConnectorData holds the value of the "connector_data" field.
+	ConnectorData []byte `json:"connector_data,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// LastActivity holds the value of the "last_activity" field.
@@ -37,8 +39,6 @@ type AuthSession struct {
 	AbsoluteExpiry time.Time `json:"absolute_expiry,omitempty"`
 	// IdleExpiry holds the value of the "idle_expiry" field.
 	IdleExpiry time.Time `json:"idle_expiry,omitempty"`
-	// ConnectorData holds the value of the "connector_data" field.
-	ConnectorData *[]byte `json:"connector_data,omitempty"`
 	// LogoutState holds the value of the "logout_state" field.
 	LogoutState  []byte `json:"logout_state,omitempty"`
 	selectValues sql.SelectValues
@@ -100,6 +100,12 @@ func (_m *AuthSession) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.ClientStates = *value
 			}
+		case authsession.FieldConnectorData:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field connector_data", values[i])
+			} else if value != nil {
+				_m.ConnectorData = *value
+			}
 		case authsession.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -135,12 +141,6 @@ func (_m *AuthSession) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field idle_expiry", values[i])
 			} else if value.Valid {
 				_m.IdleExpiry = value.Time
-			}
-		case authsession.FieldConnectorData:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field connector_data", values[i])
-			} else if value != nil {
-				_m.ConnectorData = value
 			}
 		case authsession.FieldLogoutState:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -196,6 +196,9 @@ func (_m *AuthSession) String() string {
 	builder.WriteString("client_states=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ClientStates))
 	builder.WriteString(", ")
+	builder.WriteString("connector_data=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ConnectorData))
+	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
@@ -213,11 +216,6 @@ func (_m *AuthSession) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("idle_expiry=")
 	builder.WriteString(_m.IdleExpiry.Format(time.ANSIC))
-	builder.WriteString(", ")
-	if v := _m.ConnectorData; v != nil {
-		builder.WriteString("connector_data=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
 	builder.WriteString(", ")
 	builder.WriteString("logout_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LogoutState))

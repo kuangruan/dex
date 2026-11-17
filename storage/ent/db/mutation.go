@@ -3221,13 +3221,13 @@ type AuthSessionMutation struct {
 	connector_id    *string
 	secret          *string
 	client_states   *[]byte
+	connector_data  *[]byte
 	created_at      *time.Time
 	last_activity   *time.Time
 	ip_address      *string
 	user_agent      *string
 	absolute_expiry *time.Time
 	idle_expiry     *time.Time
-	connector_data  *[]byte
 	logout_state    *[]byte
 	clearedFields   map[string]struct{}
 	done            bool
@@ -3483,6 +3483,55 @@ func (m *AuthSessionMutation) ResetClientStates() {
 	m.client_states = nil
 }
 
+// SetConnectorData sets the "connector_data" field.
+func (m *AuthSessionMutation) SetConnectorData(b []byte) {
+	m.connector_data = &b
+}
+
+// ConnectorData returns the value of the "connector_data" field in the mutation.
+func (m *AuthSessionMutation) ConnectorData() (r []byte, exists bool) {
+	v := m.connector_data
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnectorData returns the old "connector_data" field's value of the AuthSession entity.
+// If the AuthSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthSessionMutation) OldConnectorData(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnectorData is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnectorData requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectorData: %w", err)
+	}
+	return oldValue.ConnectorData, nil
+}
+
+// ClearConnectorData clears the value of the "connector_data" field.
+func (m *AuthSessionMutation) ClearConnectorData() {
+	m.connector_data = nil
+	m.clearedFields[authsession.FieldConnectorData] = struct{}{}
+}
+
+// ConnectorDataCleared returns if the "connector_data" field was cleared in this mutation.
+func (m *AuthSessionMutation) ConnectorDataCleared() bool {
+	_, ok := m.clearedFields[authsession.FieldConnectorData]
+	return ok
+}
+
+// ResetConnectorData resets all changes to the "connector_data" field.
+func (m *AuthSessionMutation) ResetConnectorData() {
+	m.connector_data = nil
+	delete(m.clearedFields, authsession.FieldConnectorData)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *AuthSessionMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -3699,20 +3748,6 @@ func (m *AuthSessionMutation) ResetIdleExpiry() {
 	m.idle_expiry = nil
 }
 
-// SetConnectorData sets the "connector_data" field.
-func (m *AuthSessionMutation) SetConnectorData(b []byte) {
-	m.connector_data = &b
-}
-
-// ConnectorData returns the value of the "connector_data" field in the mutation.
-func (m *AuthSessionMutation) ConnectorData() (r []byte, exists bool) {
-	v := m.connector_data
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
 // SetLogoutState sets the "logout_state" field.
 func (m *AuthSessionMutation) SetLogoutState(b []byte) {
 	m.logout_state = &b
@@ -3725,41 +3760,6 @@ func (m *AuthSessionMutation) LogoutState() (r []byte, exists bool) {
 		return
 	}
 	return *v, true
-}
-
-// OldConnectorData returns the old "connector_data" field's value of the AuthSession entity.
-// If the AuthSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AuthSessionMutation) OldConnectorData(ctx context.Context) (v *[]byte, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnectorData is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnectorData requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnectorData: %w", err)
-	}
-	return oldValue.ConnectorData, nil
-}
-
-// ClearConnectorData clears the value of the "connector_data" field.
-func (m *AuthSessionMutation) ClearConnectorData() {
-	m.connector_data = nil
-	m.clearedFields[authsession.FieldConnectorData] = struct{}{}
-}
-
-// ConnectorDataCleared returns if the "connector_data" field was cleared in this mutation.
-func (m *AuthSessionMutation) ConnectorDataCleared() bool {
-	_, ok := m.clearedFields[authsession.FieldConnectorData]
-	return ok
-}
-
-// ResetConnectorData resets all changes to the "connector_data" field.
-func (m *AuthSessionMutation) ResetConnectorData() {
-	m.connector_data = nil
-	delete(m.clearedFields, authsession.FieldConnectorData)
 }
 
 // OldLogoutState returns the old "logout_state" field's value of the AuthSession entity.
@@ -3844,6 +3844,9 @@ func (m *AuthSessionMutation) Fields() []string {
 	if m.client_states != nil {
 		fields = append(fields, authsession.FieldClientStates)
 	}
+	if m.connector_data != nil {
+		fields = append(fields, authsession.FieldConnectorData)
+	}
 	if m.created_at != nil {
 		fields = append(fields, authsession.FieldCreatedAt)
 	}
@@ -3861,9 +3864,6 @@ func (m *AuthSessionMutation) Fields() []string {
 	}
 	if m.idle_expiry != nil {
 		fields = append(fields, authsession.FieldIdleExpiry)
-	}
-	if m.connector_data != nil {
-		fields = append(fields, authsession.FieldConnectorData)
 	}
 	if m.logout_state != nil {
 		fields = append(fields, authsession.FieldLogoutState)
@@ -3884,6 +3884,8 @@ func (m *AuthSessionMutation) Field(name string) (ent.Value, bool) {
 		return m.Secret()
 	case authsession.FieldClientStates:
 		return m.ClientStates()
+	case authsession.FieldConnectorData:
+		return m.ConnectorData()
 	case authsession.FieldCreatedAt:
 		return m.CreatedAt()
 	case authsession.FieldLastActivity:
@@ -3896,8 +3898,6 @@ func (m *AuthSessionMutation) Field(name string) (ent.Value, bool) {
 		return m.AbsoluteExpiry()
 	case authsession.FieldIdleExpiry:
 		return m.IdleExpiry()
-	case authsession.FieldConnectorData:
-		return m.ConnectorData()
 	case authsession.FieldLogoutState:
 		return m.LogoutState()
 	}
@@ -3917,6 +3917,8 @@ func (m *AuthSessionMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldSecret(ctx)
 	case authsession.FieldClientStates:
 		return m.OldClientStates(ctx)
+	case authsession.FieldConnectorData:
+		return m.OldConnectorData(ctx)
 	case authsession.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case authsession.FieldLastActivity:
@@ -3929,8 +3931,6 @@ func (m *AuthSessionMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldAbsoluteExpiry(ctx)
 	case authsession.FieldIdleExpiry:
 		return m.OldIdleExpiry(ctx)
-	case authsession.FieldConnectorData:
-		return m.OldConnectorData(ctx)
 	case authsession.FieldLogoutState:
 		return m.OldLogoutState(ctx)
 	}
@@ -3969,6 +3969,13 @@ func (m *AuthSessionMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetClientStates(v)
+		return nil
+	case authsession.FieldConnectorData:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectorData(v)
 		return nil
 	case authsession.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -4011,13 +4018,6 @@ func (m *AuthSessionMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIdleExpiry(v)
-		return nil
-	case authsession.FieldConnectorData:
-		v, ok := value.([]byte)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnectorData(v)
 		return nil
 	case authsession.FieldLogoutState:
 		v, ok := value.([]byte)
@@ -4102,6 +4102,9 @@ func (m *AuthSessionMutation) ResetField(name string) error {
 	case authsession.FieldClientStates:
 		m.ResetClientStates()
 		return nil
+	case authsession.FieldConnectorData:
+		m.ResetConnectorData()
+		return nil
 	case authsession.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
@@ -4119,9 +4122,6 @@ func (m *AuthSessionMutation) ResetField(name string) error {
 		return nil
 	case authsession.FieldIdleExpiry:
 		m.ResetIdleExpiry()
-		return nil
-	case authsession.FieldConnectorData:
-		m.ResetConnectorData()
 		return nil
 	case authsession.FieldLogoutState:
 		m.ResetLogoutState()

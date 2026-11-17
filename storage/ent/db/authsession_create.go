@@ -44,6 +44,12 @@ func (_c *AuthSessionCreate) SetClientStates(v []byte) *AuthSessionCreate {
 	return _c
 }
 
+// SetConnectorData sets the "connector_data" field.
+func (_c *AuthSessionCreate) SetConnectorData(v []byte) *AuthSessionCreate {
+	_c.mutation.SetConnectorData(v)
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *AuthSessionCreate) SetCreatedAt(v time.Time) *AuthSessionCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -93,12 +99,6 @@ func (_c *AuthSessionCreate) SetAbsoluteExpiry(v time.Time) *AuthSessionCreate {
 // SetIdleExpiry sets the "idle_expiry" field.
 func (_c *AuthSessionCreate) SetIdleExpiry(v time.Time) *AuthSessionCreate {
 	_c.mutation.SetIdleExpiry(v)
-	return _c
-}
-
-// SetConnectorData sets the "connector_data" field.
-func (_c *AuthSessionCreate) SetConnectorData(v []byte) *AuthSessionCreate {
-	_c.mutation.SetConnectorData(v)
 	return _c
 }
 
@@ -262,6 +262,10 @@ func (_c *AuthSessionCreate) createSpec() (*AuthSession, *sqlgraph.CreateSpec) {
 		_spec.SetField(authsession.FieldClientStates, field.TypeBytes, value)
 		_node.ClientStates = value
 	}
+	if value, ok := _c.mutation.ConnectorData(); ok {
+		_spec.SetField(authsession.FieldConnectorData, field.TypeBytes, value)
+		_node.ConnectorData = value
+	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(authsession.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
@@ -285,10 +289,6 @@ func (_c *AuthSessionCreate) createSpec() (*AuthSession, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.IdleExpiry(); ok {
 		_spec.SetField(authsession.FieldIdleExpiry, field.TypeTime, value)
 		_node.IdleExpiry = value
-	}
-	if value, ok := _c.mutation.ConnectorData(); ok {
-		_spec.SetField(authsession.FieldConnectorData, field.TypeBytes, value)
-		_node.ConnectorData = &value
 	}
 	if value, ok := _c.mutation.LogoutState(); ok {
 		_spec.SetField(authsession.FieldLogoutState, field.TypeBytes, value)

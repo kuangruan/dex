@@ -260,6 +260,7 @@ func getAuthRequest(ctx context.Context, q querier, id string) (a storage.AuthRe
 		}
 		return a, fmt.Errorf("select auth request: %v", err)
 	}
+	a.AuthTime = fromStoredTime(a.AuthTime)
 	return a, nil
 }
 
@@ -315,6 +316,7 @@ func (c *conn) GetAuthCode(ctx context.Context, id string) (a storage.AuthCode, 
 		}
 		return a, fmt.Errorf("select auth code: %v", err)
 	}
+	a.AuthTime = fromStoredTime(a.AuthTime)
 	return a, nil
 }
 
@@ -1001,21 +1003,19 @@ func (c *conn) CreateAuthSession(ctx context.Context, s storage.AuthSession) err
 	_, err := c.Exec(`
 		insert into auth_session (
 			id, secret, user_id, connector_id,
-			client_states,
+			client_states, connector_data,
 			created_at, last_activity,
 			ip_address, user_agent,
 			absolute_expiry, idle_expiry,
-			connector_data,
 			logout_state
 		)
 		values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);
 	`,
 		s.ID, s.Secret, s.UserID, s.ConnectorID,
-		encoder(s.ClientStates),
+		encoder(s.ClientStates), s.ConnectorData,
 		s.CreatedAt, s.LastActivity,
 		s.IPAddress, s.UserAgent,
 		s.AbsoluteExpiry, s.IdleExpiry,
-		s.ConnectorData,
 		encoder(s.LogoutState),
 	)
 	if err != nil {
@@ -1042,19 +1042,19 @@ func (c *conn) UpdateAuthSession(ctx context.Context, id string, updater func(s 
 			update auth_session
 			set
 				client_states = $1,
-				last_activity = $2,
-				ip_address = $3,
-				user_agent = $4,
-				idle_expiry = $5,
-				connector_data = $6,
+				connector_data = $2,
+				last_activity = $3,
+				ip_address = $4,
+				user_agent = $5,
+				idle_expiry = $6,
 				logout_state = $7
 			where id = $8;
 		`,
 			encoder(newSession.ClientStates),
+			newSession.ConnectorData,
 			newSession.LastActivity,
 			newSession.IPAddress, newSession.UserAgent,
 			newSession.IdleExpiry,
-			newSession.ConnectorData,
 			encoder(newSession.LogoutState),
 			id,
 		)
@@ -1071,11 +1071,10 @@ func (c *conn) GetAuthSession(ctx context.Context, id string) (storage.AuthSessi
 
 const authSessionColumns = `
 	id, secret, user_id, connector_id,
-	client_states,
+	client_states, connector_data,
 	created_at, last_activity,
 	ip_address, user_agent,
 	absolute_expiry, idle_expiry,
-	connector_data,
 	logout_state
 `
 
@@ -1091,11 +1090,10 @@ func scanAuthSession(s scanner) (session storage.AuthSession, err error) {
 	var logoutState []byte
 	err = s.Scan(
 		&session.ID, &session.Secret, &session.UserID, &session.ConnectorID,
-		decoder(&session.ClientStates),
+		decoder(&session.ClientStates), &session.ConnectorData,
 		&session.CreatedAt, &session.LastActivity,
 		&session.IPAddress, &session.UserAgent,
 		&session.AbsoluteExpiry, &session.IdleExpiry,
-		&session.ConnectorData,
 		&logoutState,
 	)
 	if err != nil {

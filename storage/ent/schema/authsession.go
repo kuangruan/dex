@@ -27,6 +27,8 @@ func (AuthSession) Fields() []ent.Field {
 			SchemaType(textSchema).
 			NotEmpty(),
 		field.Bytes("client_states"),
+		field.Bytes("connector_data").
+			Optional(),
 		field.Time("created_at").
 			SchemaType(timeSchema),
 		field.Time("last_activity").
@@ -41,9 +43,6 @@ func (AuthSession) Fields() []ent.Field {
 			SchemaType(timeSchema),
 		field.Time("idle_expiry").
 			SchemaType(timeSchema),
-		field.Bytes("connector_data").
-			Nillable().
-			Optional(),
 		field.Bytes("logout_state").
 			Optional(),
 	}

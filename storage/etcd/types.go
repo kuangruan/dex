@@ -334,6 +334,7 @@ type AuthSession struct {
 	UserID         string                              `json:"user_id,omitempty"`
 	ConnectorID    string                              `json:"connector_id,omitempty"`
 	ClientStates   map[string]*storage.ClientAuthState `json:"client_states,omitempty"`
+	ConnectorData  []byte                              `json:"connector_data,omitempty"`
 	CreatedAt      time.Time                           `json:"created_at"`
 	LastActivity   time.Time                           `json:"last_activity"`
 	IPAddress      string                              `json:"ip_address,omitempty"`
@@ -341,7 +342,6 @@ type AuthSession struct {
 	AbsoluteExpiry time.Time                           `json:"absolute_expiry"`
 	IdleExpiry     time.Time                           `json:"idle_expiry"`
 	LogoutState    *storage.LogoutState                `json:"logout_state,omitempty"`
-	ConnectorData  []byte                              `json:"connector_data,omitempty"`
 }
 
 func fromStorageAuthSession(s storage.AuthSession) AuthSession {
@@ -351,6 +351,7 @@ func fromStorageAuthSession(s storage.AuthSession) AuthSession {
 		UserID:         s.UserID,
 		ConnectorID:    s.ConnectorID,
 		ClientStates:   s.ClientStates,
+		ConnectorData:  s.ConnectorData,
 		CreatedAt:      s.CreatedAt,
 		LastActivity:   s.LastActivity,
 		IPAddress:      s.IPAddress,
@@ -358,7 +359,6 @@ func fromStorageAuthSession(s storage.AuthSession) AuthSession {
 		AbsoluteExpiry: s.AbsoluteExpiry,
 		IdleExpiry:     s.IdleExpiry,
 		LogoutState:    s.LogoutState,
-		ConnectorData:  s.ConnectorData,
 	}
 }
 
@@ -369,6 +369,7 @@ func toStorageAuthSession(s AuthSession) storage.AuthSession {
 		UserID:         s.UserID,
 		ConnectorID:    s.ConnectorID,
 		ClientStates:   s.ClientStates,
+		ConnectorData:  s.ConnectorData,
 		CreatedAt:      s.CreatedAt,
 		LastActivity:   s.LastActivity,
 		IPAddress:      s.IPAddress,
@@ -376,7 +377,6 @@ func toStorageAuthSession(s AuthSession) storage.AuthSession {
 		AbsoluteExpiry: s.AbsoluteExpiry,
 		IdleExpiry:     s.IdleExpiry,
 		LogoutState:    s.LogoutState,
-		ConnectorData:  s.ConnectorData,
 	}
 	if result.ClientStates == nil {
 		result.ClientStates = make(map[string]*storage.ClientAuthState)

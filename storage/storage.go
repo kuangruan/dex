@@ -503,6 +503,15 @@ type LogoutState struct {
 	State                 string // RP's opaque state parameter
 	ClientID              string
 	ConnectorID           string
+
+	// ConnectorState is opaque bytes returned by
+	// StatefulLogoutCallbackConnector.LogoutURLWithState and handed back to
+	// HandleLogoutCallbackWithState. The SAML connector keeps the outgoing
+	// LogoutRequest ID and Dex's callback URL in it, so it can validate
+	// InResponseTo and Destination against server-side values, and a captured
+	// LogoutResponse cannot be replayed. Nil for connectors that don't need
+	// correlation state.
+	ConnectorState []byte
 }
 
 // AuthSession is one signed-in browser: a user, the connector they authenticated
@@ -527,6 +536,14 @@ type AuthSession struct {
 	UserID       string
 	ConnectorID  string
 	ClientStates map[string]*ClientAuthState // clientID -> auth state
+
+	// ConnectorData is what the connector returned at login: for stateful logout
+	// connectors the part produced by LogoutSessionData, and for the others the
+	// data the connector stored so logout can carry it upstream (netbird: the
+	// OIDC id_token for id_token_hint). It is empty for connectors without
+	// upstream logout.
+	ConnectorData []byte
+
 	CreatedAt    time.Time
 	LastActivity time.Time
 
@@ -545,10 +562,6 @@ type AuthSession struct {
 	// upstream provider. The callback handler reads it back to complete the flow.
 	// Nil when no logout is in progress.
 	LogoutState *LogoutState
-
-	// Connector data is set during login, meant to store information from the
-	// upstream OIDC connector to be used later on logout (id_token)
-	ConnectorData []byte
 }
 
 // OfflineSessions objects are sessions pertaining to users with refresh tokens.

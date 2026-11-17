@@ -241,16 +241,13 @@ func toStorageAuthSession(s *db.AuthSession) storage.AuthSession {
 		Secret:         s.Secret,
 		UserID:         s.UserID,
 		ConnectorID:    s.ConnectorID,
+		ConnectorData:  s.ConnectorData,
 		CreatedAt:      s.CreatedAt,
 		LastActivity:   s.LastActivity,
 		IPAddress:      s.IPAddress,
 		UserAgent:      s.UserAgent,
 		AbsoluteExpiry: s.AbsoluteExpiry,
 		IdleExpiry:     s.IdleExpiry,
-	}
-
-	if s.ConnectorData != nil {
-		result.ConnectorData = *s.ConnectorData
 	}
 
 	if s.ClientStates != nil {
